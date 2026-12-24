@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "organisation": "Centre for Wildlife Studies (CWS), Bengaluru",
+    "data_classification": "SAMPLE_HYPOTHETICAL",
+    "honest_label": "Sample Data from Project Brief (Not Actual CWS Data)",
+    "generated_at": "2026-12-24T22:35:00+05:30",
+    "note": "Figures match the hypothetical examples in the CWS project brief. Measures without brief figures remain null (Awaiting Output)."
+  },
+  "summary": {
+    "total_reach": 100000,
+    "total_engagement": 25000,
+    "total_campaigns": 12,
+    "platforms_connected": 8,
+    "total_views_sampled_platforms": 105000,
+    "total_likes_sampled_platforms": 11000
+  },
+  "platforms": [
+    { "platform": "Instagram", "likes": 5000, "views": 50000, "refresh_mode": "automatic", "status": "sample" },
+    { "platform": "Facebook", "likes": 3000, "views": 30000, "refresh_mode": "automatic", "status": "sample" },
+    { "platform": "YouTube", "likes": 2000, "views": 10000, "refresh_mode": "automatic", "status": "sample" },
+    { "platform": "X (Twitter)", "likes": 1000, "views": 15000, "refresh_mode": "automatic", "status": "sample" },
+    { "platform": "Website", "likes": null, "views": null, "website_clicks": 5000, "refresh_mode": "automatic", "status": "not_ready" },
+    { "platform": "Email", "likes": null, "views": null, "refresh_mode": "manual", "status": "not_ready" },
+    { "platform": "LinkedIn", "likes": null, "views": null, "refresh_mode": "manual", "status": "not_ready" },
+    { "platform": "Other Platforms", "likes": null, "views": null, "refresh_mode": "manual", "status": "not_ready" }
+  ],
+  "campaigns": [
+    {
+      "campaign": "Protect Elephants (30-Day Sample)",
+      "reach": 100000,
+      "shares": 8000,
+      "comments": 2500,
+      "website_clicks": 5000,
+      "new_followers": 3000,
+      "video_completion_rate_pct": 65,
+      "positive_sentiment_pct": 75,
+      "registrations": 1200,
+      "data_origin": "sample"
+    },
+    {
+      "campaign": "Tiger Campaign (Sample Comparison)",
+      "reach": 80000,
+      "shares": 12000,
+      "comments": null,
+      "website_clicks": 7000,
+      "new_followers": null,
+      "video_completion_rate_pct": null,
+      "positive_sentiment_pct": null,
+      "registrations": null,
+      "data_origin": "sample"
+    }
+  ]
+}

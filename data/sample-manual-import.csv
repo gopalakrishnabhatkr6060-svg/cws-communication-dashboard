@@ -1,0 +1,7 @@
+record_type,platform,campaign,reach,likes,views,shares,comments,website_clicks,new_followers,registrations,video_completion_rate_pct,positive_sentiment_pct,donor_name,donor_email,donor_city
+platform_sample,Instagram,Save Elephants Save Forests,,5000,50000,,,,,,,,Test PII Redacted,test1@example.invalid,Bengaluru
+platform_sample,Facebook,Save Elephants Save Forests,,3000,30000,,,,,,,,Test PII Redacted,test2@example.invalid,Bengaluru
+platform_sample,YouTube,Save Elephants Save Forests,,2000,10000,,,,,,,,Test PII Redacted,test3@example.invalid,Bengaluru
+platform_sample,X (Twitter),Save Elephants Save Forests,,1000,15000,,,,,,,,Test PII Redacted,test4@example.invalid,Bengaluru
+campaign_sample,All Connected,Protect Elephants,100000,,,8000,2500,5000,3000,1200,65,75,Test PII Redacted,test5@example.invalid,Bengaluru
+campaign_sample,All Connected,Tiger Campaign,80000,,,12000,,7000,,,, ,Test PII Redacted,test6@example.invalid,Mysuru

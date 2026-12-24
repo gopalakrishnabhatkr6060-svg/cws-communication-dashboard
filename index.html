@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CWS Communication Analytics Dashboard | Team The Ronins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Chart.js CDN (with built-in SVG/Canvas fallback in js/charts.js if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CWS</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Communication Analytics Dashboard</h1>
+            <span class="pill pill-team">Team The Ronins • Atria IT</span>
+          </div>
+          <p class="brand-sub">Centre for Wildlife Studies (CWS), Bengaluru — Centralized Multi-Platform View</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-cluster" aria-live="polite">
+          <span id="global-data-badge" class="badge badge-sample">Sample Data Only (Not Actual CWS Data)</span>
+          <span id="privacy-guard-badge" class="badge badge-safe">Aggregated Only • Donor PII Stripped</span>
+        </div>
+        <button id="btn-export-report" class="btn btn-secondary" type="button">Export Summary Report</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Dashboard sections">
+      <button class="nav-tab active" data-view="overview" type="button">Overview &amp; Measures</button>
+      <button class="nav-tab" data-view="scope-map" type="button">Source &amp; Refresh Map</button>
+      <button class="nav-tab" data-view="connectors" type="button">Auto-Refresh &amp; Manual Import</button>
+      <button class="nav-tab" data-view="checks" type="button">Checks &amp; Team Gaps</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Honest Data & Privacy Notice Banner -->
+    <section class="honesty-banner" aria-label="Data provenance and privacy notice">
+      <div class="honesty-content">
+        <strong>Data Transparency &amp; Donor Safety Notice:</strong>
+        <span id="honesty-message">
+          Automatic refresh pipelines and live manual exports are not yet connected in this environment.
+          Displayed figures use only the hypothetical sample values from the CWS project brief (labeled <em>Sample</em>),
+          and unprovided metrics remain marked <em>Awaiting Output</em>. All charts are strictly aggregated to protect donor personal data.
+        </span>
+      </div>
+      <div class="honesty-actions">
+        <button class="btn btn-xs btn-outline" data-jump="connectors" type="button">Connect Feed / Upload CSV</button>
+        <button class="btn btn-xs btn-outline" data-jump="checks" type="button">View Gaps</button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: OVERVIEW & CHOSEN MEASURES -->
+    <section id="view-overview" class="view active">
+      <!-- Filter Bar -->
+      <div class="toolbar">
+        <div class="filter-group">
+          <label for="filter-refresh-mode">Refresh Mode</label>
+          <select id="filter-refresh-mode">
+            <option value="all">All Refresh Modes</option>
+            <option value="automatic">Automatic Refresh Only</option>
+            <option value="manual">Manual Upload Only</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-platform">Platform</label>
+          <select id="filter-platform">
+            <option value="all">All 8 Platforms</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="YouTube">YouTube</option>
+            <option value="X (Twitter)">X (Twitter)</option>
+            <option value="Website">Website</option>
+            <option value="Email">Email</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Other Platforms">Other Platforms</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-status">Data Readiness</label>
+          <select id="filter-status">
+            <option value="all">All Statuses</option>
+            <option value="live">Live / Uploaded Only</option>
+            <option value="sample">Sample Fallback</option>
+            <option value="not_ready">Awaiting Output</option>
+          </select>
+        </div>
+        <div class="toolbar-meta">
+          <span id="last-updated-label">Last check: Not yet synced</span>
+          <button id="btn-trigger-refresh" class="btn btn-primary btn-sm" type="button">Check Auto-Refresh</button>
+        </div>
+      </div>
+
+      <!-- Chosen Measures KPI Cards -->
+      <div class="section-header">
+        <div>
+          <h2>Chosen Measures — Current Status</h2>
+          <p class="section-sub">Every measure displays its exact source platform, refresh method, and honest data label.</p>
+        </div>
+      </div>
+      <div id="kpi-grid" class="kpi-grid" aria-live="polite"></div>
+
+      <!-- Aggregated Charts Grid -->
+      <div class="charts-grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Platform-Wise Performance (Aggregated)</h3>
+              <p class="card-sub">Likes &amp; Views across sampled platforms — no individual user or donor data</p>
+            </div>
+            <span id="chart-platform-badge" class="badge badge-sample">Sample Data</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-platforms" aria-label="Platform performance chart"></canvas>
+            <div id="fallback-platforms" class="chart-fallback"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Campaign Comparison: Elephant vs. Tiger</h3>
+              <p class="card-sub">Reach, Shares &amp; Website Clicks from brief comparison sample</p>
+            </div>
+            <span id="chart-campaign-badge" class="badge badge-sample">Sample Data</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-campaigns" aria-label="Campaign comparison chart"></canvas>
+            <div id="fallback-campaigns" class="chart-fallback"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Audience Sentiment &amp; Completion (Aggregated)</h3>
+              <p class="card-sub">Protect Elephants 30-day sample: 75% Positive Sentiment (25% Neutral/Negative unsplit in brief), 65% Video Completion</p>
+            </div>
+            <span id="chart-sentiment-badge" class="badge badge-sample">Sample Data</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-sentiment" aria-label="Aggregated sentiment and completion chart"></canvas>
+            <div id="fallback-sentiment" class="chart-fallback"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Channel Readiness &amp; Pipeline Coverage</h3>
+              <p class="card-sub">Distribution of the 8 agreed platforms by current feed readiness</p>
+            </div>
+            <span class="badge badge-neutral">Live Inventory</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-readiness" aria-label="Channel readiness chart"></canvas>
+            <div id="fallback-readiness" class="chart-fallback"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Campaign & Insights Summary -->
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Aggregated Campaign Table</h3>
+              <p class="card-sub">Grouped by campaign only — donor personal fields are never displayed</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="campaigns-table">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Source</th>
+                  <th>Reach</th>
+                  <th>Shares</th>
+                  <th>Comments</th>
+                  <th>Web Clicks</th>
+                  <th>Registrations</th>
+                  <th>Data Label</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Observed Insights (From Available Data)</h3>
+              <p class="card-sub">Derived strictly from loaded sample or imported figures — no fabricated claims</p>
+            </div>
+          </div>
+          <ul id="insights-list" class="insights-list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SOURCE & REFRESH MAP -->
+    <section id="view-scope-map" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Agreed Measures &amp; Source / Refresh Map</h2>
+          <p class="section-sub">Maps each measure category to its platform source, refresh cadence (Automatic vs. Manual Upload), privacy rule, and current readiness.</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="table-wrap">
+          <table id="scope-map-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Chosen Measure</th>
+                <th>Primary Source(s)</th>
+                <th>Refresh Mode</th>
+                <th>Current Value</th>
+                <th>Status</th>
+                <th>Privacy / Aggregation Rule</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- VIEW 3: AUTOMATIC REFRESH & MANUAL IMPORT -->
+    <section id="view-connectors" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Data Connectors: Automatic Refresh &amp; Manual Import</h2>
+          <p class="section-sub">Connect live JSON endpoints from teammates or upload CSV/JSON platform exports with automatic donor PII scrubbing.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Automatic Refresh Card -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>1. Automatic Refresh Connector</h3>
+              <p class="card-sub">Connects to FastAPI / scheduled pipeline JSON output</p>
+            </div>
+            <span id="auto-status-pill" class="badge badge-warn">Not Connected</span>
+          </div>
+
+          <form id="auto-refresh-form" class="stack-form">
+            <label for="auto-endpoint-url">JSON Output Endpoint URL</label>
+            <input id="auto-endpoint-url" type="url" placeholder="e.g., http://localhost:8000/api/cws/metrics or ./data/sample-cws-export.json" />
+
+            <div class="form-row">
+              <div>
+                <label for="auto-interval">Auto-Refresh Interval</label>
+                <select id="auto-interval">
+                  <option value="0">Manual trigger only</option>
+                  <option value="30000">Every 30 seconds</option>
+                  <option value="60000">Every 1 minute</option>
+                  <option value="300000">Every 5 minutes</option>
+                </select>
+              </div>
+              <div class="form-actions-inline">
+                <button type="submit" class="btn btn-primary">Fetch &amp; Connect</button>
+                <button id="btn-test-sample-endpoint" type="button" class="btn btn-secondary">Load Local Sample JSON</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="auto-log" class="log-box">
+            No automatic refresh endpoint configured yet. Ask the automatic-refresh teammate for the live JSON endpoint URL and CORS access.
+          </div>
+        </article>
+
+        <!-- Manual Import Card -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>2. Manual Upload / CSV &amp; JSON Import</h3>
+              <p class="card-sub">For Email, LinkedIn, CRM &amp; offline exports — clearly labeled as Manual Data</p>
+            </div>
+            <span id="manual-status-pill" class="badge badge-neutral">No File Uploaded</span>
+          </div>
+
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload CSV or JSON export file">
+            <p class="drop-title">Drop a <code>.csv</code> or <code>.json</code> export here, or click to browse</p>
+            <p class="drop-hint">Donor PII fields (<code>donor_name</code>, <code>email</code>, <code>phone</code>, <code>pan</code>, <code>address</code>, etc.) are automatically stripped before rendering.</p>
+            <input id="manual-file-input" type="file" accept=".csv,.json,text/csv,application/json" hidden />
+          </div>
+
+          <div class="manual-actions">
+            <button id="btn-load-sample-csv" type="button" class="btn btn-secondary btn-sm">Test PII-Safe Import with Sample CSV</button>
+            <a href="data/sample-manual-import.csv" download class="btn btn-outline btn-sm">Download Sample CSV Template</a>
+            <button id="btn-reset-data" type="button" class="btn btn-danger-outline btn-sm">Reset to Brief Sample</button>
+          </div>
+
+          <div id="manual-log" class="log-box">
+            No manual file imported yet. Imported figures will display a clear <strong>Manual Upload</strong> badge and upload timestamp.
+          </div>
+        </article>
+      </div>
+
+      <!-- Privacy Sanitizer Audit Log -->
+      <article class="card mt-lg">
+        <div class="card-head">
+          <div>
+            <h3>Donor Privacy &amp; Aggregation Guard Log</h3>
+            <p class="card-sub">Verifies that donor personal data is stripped and small buckets (n &lt; 5) are suppressed before charting.</p>
+          </div>
+          <span class="badge badge-safe">Active Guard</span>
+        </div>
+        <div id="privacy-audit-log" class="log-box">
+          Guard active: No donor personal data present in brief sample data. Ready to sanitize manual CSV/JSON uploads.
+        </div>
+      </article>
+    </section>
+
+    <!-- VIEW 4: CHECKS & TEAM GAPS -->
+    <section id="view-checks" class="view">
+      <div class="section-header">
+        <div>
+          <h2>Record of Checks &amp; Unresolved Team Gaps</h2>
+          <p class="section-sub">Brief verification log and action items for teammates, CWS staff, and faculty mentor.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Verification Checks Performed</h3>
+              <p class="card-sub">Updated live as you test connectors and imports</p>
+            </div>
+            <span class="badge badge-safe">Checks Logged</span>
+          </div>
+          <ul id="checks-list" class="checklist"></ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Open Gaps &amp; Who to Ask</h3>
+              <p class="card-sub">Items that cannot be resolved from the frontend alone</p>
+            </div>
+            <span class="badge badge-warn">Action Needed</span>
+          </div>
+          <ul id="gaps-list" class="gaps-list"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Centre for Wildlife Studies (CWS), Bengaluru — Communication Analytics Dashboard • Team The Ronins (Atria Institute of Technology)</span>
+      <span>Built with HTML, CSS &amp; JavaScript • Honest Data Labeling &amp; Donor-Safe Aggregation</span>
+    </div>
+  </footer>
+
+  <script src="js/data-config.js"></script>
+  <script src="js/privacy.js"></script>
+  <script src="js/connectors.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
