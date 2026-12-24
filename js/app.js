@@ -584,6 +584,7 @@
     });
 
     document.getElementById("btn-export-report").addEventListener("click", exportSummaryReport);
+    document.getElementById("btn-print-view").addEventListener("click", () => window.print());
   }
 
   document.addEventListener("DOMContentLoaded", () => {

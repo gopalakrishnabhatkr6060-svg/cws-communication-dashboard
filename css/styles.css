@@ -723,3 +723,38 @@ tbody tr:hover {
     margin-left: 0;
   }
 }
+
+@media print {
+  .topbar {
+    position: static;
+    background: #ffffff;
+    color: #18241d;
+    border-bottom: 2px solid #1b4d3e;
+  }
+
+  .brand-sub {
+    color: #536459;
+  }
+
+  .pill-team {
+    color: #1b4d3e;
+    border-color: #dce3dd;
+  }
+
+  .nav-tabs,
+  .topbar-actions button,
+  .honesty-actions,
+  .toolbar {
+    display: none !important;
+  }
+
+  .view {
+    display: block !important;
+    margin-bottom: 24px;
+    break-inside: avoid;
+  }
+
+  #view-connectors {
+    display: none !important;
+  }
+}
